@@ -1,0 +1,63 @@
+---
+title: "Analysis of Migration Attitudes in European Countries"
+author: "Varshith Goud Gurram"
+date: "2024"
+output: html_document
+---
+
+# Research Question
+How do attitudes toward immigration vary across European countries?
+
+# Data Loading and Cleaning
+```{r setup}
+library(tidyverse)
+library(haven)  # for reading SPSS/Stata files
+
+# Load ESS data (place the downloaded file in the project `data/` folder)
+ess_data <- read_spss("data/ESS_data.sav")
+
+# Data cleaning
+clean_data <- ess_data %>%
+  select(country = cntry, immigration_attitude = immatt, age = agea, education = eduyrs) %>%
+  filter(!is.na(country), !is.na(immigration_attitude))
+```
+
+# Exploratory Data Analysis
+```{r eda}
+# Summary statistics
+summary(clean_data)
+
+# Visualization
+library(ggplot2)
+
+# For readability, compute country medians and reorder
+country_order <- clean_data %>%
+  group_by(country) %>%
+  summarize(median_att = median(immigration_attitude, na.rm = TRUE)) %>%
+  arrange(median_att) %>%
+  pull(country)
+
+clean_data %>%
+  mutate(country = factor(country, levels = country_order)) %>%
+  ggplot(aes(x = country, y = immigration_attitude)) +
+  geom_boxplot() +
+  theme_minimal() +
+  labs(title = "Immigration Attitudes by Country", x = "Country", y = "Immigration Attitude") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+# Statistical Analysis
+```{r analysis}
+# Regression analysis (example)
+model <- lm(immigration_attitude ~ age + education + country, data = clean_data)
+summary(model)
+```
+
+# Conclusions
+Write your findings and interpretation here.
+
+# Reproducibility
+- Session info
+```{r session}
+sessionInfo()
+```
